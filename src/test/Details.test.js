@@ -38,6 +38,7 @@ describe('Details route', () => {
             future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
           >
             <Routes>
+              <Route path="/" element={<p>All routes page</p>} />
               <Route path="/details/:name" element={<Details />} />
             </Routes>
           </MemoryRouter>
@@ -49,5 +50,11 @@ describe('Details route', () => {
     expect(axios.get).toHaveBeenCalledTimes(1);
     expect(new URL(axios.get.mock.calls[0][0]).searchParams.get('search')).toContain('ORAL');
     expect(tree.root.findAllByProps({ role: 'status' })).toHaveLength(0);
+
+    act(() => {
+      tree.root.findByProps({ className: 'detailsBackBtn' }).props.onClick();
+    });
+
+    expect(tree.root.findByType('p').children.join('')).toBe('All routes page');
   });
 });

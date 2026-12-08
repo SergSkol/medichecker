@@ -178,11 +178,24 @@ const getDetails = (category) => async (dispatch) => {
   const details = results.map((item, index) => ({
     id: item.set_id || `${category}-${index}`,
     name: toDisplayText(item.spl_product_data_elements),
+    manufacturer: toDisplayText(item.manufacturer_name)
+      || toDisplayText(item.openfda && item.openfda.manufacturer_name),
     AI: toDisplayText(item.active_ingredient),
     purpose: toDisplayText(item.purpose),
     indications: toDisplayText(item.indications_and_usage),
+    record: item,
   }));
   dispatch(getDetailsAction(category, details));
 };
 
-export { getCategories, getDetails };
+const getProductRecord = async (setId) => {
+  if (!/^[\da-f-]{36}$/i.test(setId)) return null;
+
+  const url = new URL(API_URL);
+  url.searchParams.set('search', `set_id:"${setId}"`);
+  url.searchParams.set('limit', '1');
+  const results = await getResults(url.toString());
+  return results[0] || null;
+};
+
+export { getCategories, getDetails, getProductRecord };
