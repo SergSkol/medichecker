@@ -17,15 +17,18 @@ const Categories = ({ categories }) => {
           key={category.id}
           type="button"
           onClick={() => handleClick(category)}
-          onKeyDown={() => handleClick(category)}
         >
-          <img alt="category" src={category.image} />
-          <h3>{category.name}</h3>
-          <h3>
-            {category.count}
-            {' '}
-            drugs
-          </h3>
+          <span className="categoryItemTop">
+            <span className="categoryIcon">
+              <img alt="" src={category.image} />
+            </span>
+            <span className="categoryArrow" aria-hidden="true">↗</span>
+          </span>
+          <h3 className="categoryName">{category.name}</h3>
+          <span className="categoryCount">
+            <strong>{category.count.toLocaleString()}</strong>
+            <span>label records</span>
+          </span>
         </button>
       ))}
     </section>

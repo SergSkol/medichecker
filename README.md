@@ -29,7 +29,7 @@
 
 # 📖 MediChecker <a name="about-project"></a>
 
-**MediChecker** is a web application that could provide the count of new drugs, which were approved by the U.S. Food and Drugs Administration, in the last 7 days. The app shows the count as per category (route) and shows details by each record within the selected category. Data is fetching from openFDA API.
+**MediChecker** displays openFDA drug-label records by route, using each record's `effective_time` date from the last seven days. These are label records, not a count of FDA drug approvals. The details view loads up to 1,000 matching records for a route.
 
 # 👁‍🗨 Preview
 
@@ -86,19 +86,11 @@
 
 ## 💻 Getting Started <a name="getting-started"></a>
 
-To get a local copy up and running, follow these steps:
-- Get a copy of the project
-- Come into the project directory
-- Open the project using code editor of your choice
-- Open your prefered browser
+To run the project locally, install Node.js and npm, clone the repository, and install its dependencies.
 
 ### Prerequisites <a name="prerequisites"></a>
 
-In order to run this project:
-- You need a GitHub account.
-- You need to have a Git client installed on your computer.
-- You need to have a copy of the HTML CSS website codebase on your computer.
-- You need a code Editor of your choice.
+In order to run this project, you need Node.js, npm, and Git.
 
 ### Setup <a name="setup"></a>
 

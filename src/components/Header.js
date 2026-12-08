@@ -16,24 +16,50 @@ const Header = () => {
   };
 
   return (
-    <div>
-      <div className="categoriesHeaderContainer">
-        <h2 className="categoriesHeader">new labeled drugs per week</h2>
-        <button type="button" onClick={() => handleClick()}><img src={info} alt="info" /></button>
-      </div>
+    <header className="homeHero">
+      <div className="homeHeroInner">
+        <div className="homeNavigation">
+          <div className="homeBrand">
+            <span className="homeBrandMark" aria-hidden="true">M</span>
+            <span>MediChecker</span>
+          </div>
+          <button
+            className="aboutButton"
+            type="button"
+            onClick={handleClick}
+            aria-label="About MediChecker"
+          >
+            <span>About</span>
+            <img src={info} alt="" />
+          </button>
+        </div>
 
-      <div className="categoriesTotalContainer">
-        <img alt="total" src={categoriesTotalImg} />
-        <h3 className="categoriesTotalCount">
-          TOTAL NEW DRUGS
-          <p>
-            {getTotalCount(categories)}
-            {' '}
-            drugs
-          </p>
-        </h3>
+        <div className="homeHeroContent">
+          <div className="homeHeroCopy">
+            <p className="homeEyebrow">
+              <span className="homeStatusDot" />
+              OpenFDA label monitor
+            </p>
+            <h1>Stay current on drug label updates.</h1>
+            <p className="homeLead">
+              Explore FDA label records effective in the past seven days,
+              grouped by route.
+            </p>
+          </div>
+
+          <div className="homeStatsCard">
+            <span className="homeStatsIcon">
+              <img src={categoriesTotalImg} alt="" />
+            </span>
+            <span className="homeStatsDetails">
+              <span className="homeStatsLabel">Route matches</span>
+              <strong>{getTotalCount(categories).toLocaleString()}</strong>
+              <span className="homeStatsCaption">Across the last 7 days</span>
+            </span>
+          </div>
+        </div>
       </div>
-    </div>
+    </header>
   );
 };
 

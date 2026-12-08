@@ -14,9 +14,17 @@ import cat9 from './images/cat9.svg';
 import cat10 from './images/cat10.svg';
 import cat11 from './images/cat11.svg';
 import cat12 from './images/cat12.svg';
+import intraArticular from './images/route-intra-articular.svg';
+import intraBursal from './images/route-intrabursal.svg';
+import intraCardiac from './images/route-intracardiac.svg';
+import intraDermal from './images/route-intradermal.svg';
+import intraLesional from './images/route-intralesional.svg';
+import rectal from './images/route-rectal.svg';
+import softTissue from './images/route-soft-tissue.svg';
+import transdermal from './images/route-transdermal.svg';
 
-const REACT_APP_BASE_URL = 'https://api.fda.gov/drug/label.json?';
-const REACT_APP_COUNT_ROUTE = 'https://api.fda.gov/drug/label.json?count=openfda.route.exact';
+const API_URL = 'https://api.fda.gov/drug/label.json';
+const COUNT_FIELD = 'openfda.route.exact';
 
 const standardCategories = [
   {
@@ -67,104 +75,114 @@ const standardCategories = [
     name: 'AURICULAR (OTIC)',
     image: cat12,
   },
+  {
+    name: 'INTRA-ARTICULAR',
+    image: intraArticular,
+  },
+  {
+    name: 'INTRABURSAL',
+    image: intraBursal,
+  },
+  {
+    name: 'INTRACARDIAC',
+    image: intraCardiac,
+  },
+  {
+    name: 'INTRADERMAL',
+    image: intraDermal,
+  },
+  {
+    name: 'INTRALESIONAL',
+    image: intraLesional,
+  },
+  {
+    name: 'RECTAL',
+    image: rectal,
+  },
+  {
+    name: 'SOFT TISSUE',
+    image: softTissue,
+  },
+  {
+    name: 'TRANSDERMAL',
+    image: transdermal,
+  },
 ];
 
-const getDateFrom = () => {
-  const now = new Date();
-  now.setDate(now.getDate() - 7);
-
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  const newDate = year * 10000 + month * 100 + day;
-
-  return newDate;
+const formatDate = (date) => {
+  const year = date.getFullYear();
+  const month = `${date.getMonth() + 1}`.padStart(2, '0');
+  const day = `${date.getDate()}`.padStart(2, '0');
+  return `${year}${month}${day}`;
 };
 
-const getDateTo = () => {
-  const now = new Date();
-  now.setDate(now.getDate() + 365);
+const getDateRange = () => {
+  const to = new Date();
+  const from = new Date(to);
+  from.setDate(from.getDate() - 7);
+  return `effective_time:[${formatDate(from)} TO ${formatDate(to)}]`;
+};
 
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  const newDate = year * 10000 + month * 100 + day;
+const getResults = async (url) => {
+  try {
+    const response = await axios.get(url);
+    if (!Array.isArray(response.data.results)) {
+      throw new Error('The FDA API returned an invalid response.');
+    }
+    return response.data.results;
+  } catch (error) {
+    const isNotFound = error.response
+      && error.response.status === 404
+      && error.response.data
+      && error.response.data.error
+      && error.response.data.error.code === 'NOT_FOUND';
+    if (isNotFound) return [];
+    throw error;
+  }
+};
 
-  return newDate;
+const toDisplayText = (value) => {
+  if (Array.isArray(value)) {
+    return value.filter((item) => typeof item === 'string').join(' ');
+  }
+  return typeof value === 'string' ? value : '';
 };
 
 const getCategories = () => async (dispatch) => {
-  const transformData = (data) => {
-    const newData = [];
-    let id = 0;
+  const url = new URL(API_URL);
+  url.searchParams.set('count', COUNT_FIELD);
+  url.searchParams.set('search', getDateRange());
 
-    data.forEach((item) => {
-      const name = item.term;
-      id += 1;
-      const { count } = item;
-      const catFound = standardCategories.filter((e) => e.name === item.term);
-      const image = catFound.length !== 0 ? catFound[0].image : box;
-      const newItem = {
-        id, name, image, count,
-      };
-      newData.push(newItem);
-    });
-    return newData;
-  };
-
-  let url = REACT_APP_COUNT_ROUTE; // process.env.REACT_APP_COUNT_ROUTE;
-  const dateFrom = getDateFrom();
-  const dateTo = getDateTo();
-  url += `&search=effective_time:[${dateFrom}+TO+${dateTo}]`;
-
-  const sendRequest = async () => {
-    await axios.get(`${url}`)
-      .then((response) => {
-        const { data } = response;
-        const categories = transformData(data.results);
-        dispatch(getCategoriesAction(categories));
-      })
-      .catch(() => {
-      });
-  };
-  await sendRequest();
+  const results = await getResults(url.toString());
+  const categories = results.map((item, index) => {
+    const category = standardCategories.find((entry) => entry.name === item.term);
+    return {
+      id: index + 1,
+      name: item.term,
+      image: category ? category.image : box,
+      count: item.count,
+    };
+  });
+  dispatch(getCategoriesAction(categories));
 };
 
 const getDetails = (category) => async (dispatch) => {
-  const transformData = (data) => {
-    const newData = [];
+  const url = new URL(API_URL);
+  url.searchParams.set(
+    'search',
+    `${getDateRange()} AND openfda.route.exact:"${category}"`,
+  );
+  url.searchParams.set('limit', '1000');
 
-    data.forEach((item) => {
-      const newItem = {
-        id: item.set_id,
-        name: item.spl_product_data_elements,
-        AI: item.active_ingredient,
-        purpose: item.purpose,
-        indications: item.indications_and_usage,
-      };
-      newData.push(newItem);
-    });
-    return newData;
-  };
-
-  let url = REACT_APP_BASE_URL; // process.env.REACT_APP_BASE_URL;
-  const dateFrom = getDateFrom();
-  const dateTo = getDateTo();
-  url += `&search=effective_time:[${dateFrom}+TO+${dateTo}]`;
-  url += `+AND+openfda.route:${category}`;
-  url += '&limit=1000';
-
-  const sendRequest = async () => {
-    await axios.get(`${url}`)
-      .then((response) => {
-        const { data } = response;
-        const details = transformData(data.results);
-        dispatch(getDetailsAction(category, details));
-      })
-      .catch(() => {
-      });
-  };
-  await sendRequest();
+  const results = await getResults(url.toString());
+  const details = results.map((item, index) => ({
+    id: item.set_id || `${category}-${index}`,
+    name: toDisplayText(item.spl_product_data_elements),
+    AI: toDisplayText(item.active_ingredient),
+    purpose: toDisplayText(item.purpose),
+    indications: toDisplayText(item.indications_and_usage),
+  }));
+  dispatch(getDetailsAction(category, details));
 };
 
 export { getCategories, getDetails };
