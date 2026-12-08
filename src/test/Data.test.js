@@ -53,7 +53,7 @@ describe('FDA data requests', () => {
 
     await getCategories()(dispatch);
 
-    const categories = dispatch.mock.calls[0][0].categories;
+    const { categories } = dispatch.mock.calls[0][0];
     const icons = categories.map((category) => category.image);
     expect(icons).not.toContain(box);
     expect(new Set(icons).size).toBe(routeNames.length);
