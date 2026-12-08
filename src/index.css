@@ -535,7 +535,7 @@ a:focus-visible {
 
 .detailsList {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 14px;
   margin: 0;
   padding: 0;
@@ -547,9 +547,27 @@ a:focus-visible {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   padding: 20px;
+  color: inherit;
   background: #f8fafd;
   border: 1px solid #e8eef6;
   border-radius: 16px;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.detailItem:hover {
+  background: #fff;
+  border-color: #b7ccef;
+  transform: translateY(-2px);
+}
+
+.detailItem:focus-visible {
+  outline: 3px solid #8fb2eb;
+  outline-offset: 3px;
+}
+
+.detailsList > li {
+  min-width: 0;
 }
 
 .detailItemInfo {
@@ -576,6 +594,110 @@ a:focus-visible {
   font-weight: 900;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+.detailCardAction {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  color: #426fc1;
+  border-top: 1px solid #e3eaf3;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.productDetailsContent {
+  padding: 36px;
+}
+
+.productDetailsTitle {
+  margin: 8px 0 0;
+  color: #1b2b45;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.productDetailsIntro {
+  margin: 10px 0 0;
+  color: #8290a4;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.productFieldList {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 26px 0 0;
+}
+
+.productField {
+  min-width: 0;
+  padding: 16px;
+  background: #f8fafd;
+  border: 1px solid #e8eef6;
+  border-radius: 14px;
+}
+
+.productFieldMarkup {
+  grid-column: 1 / -1;
+}
+
+.productField dt {
+  margin-bottom: 8px;
+  color: #7d8ba0;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.productField dd {
+  margin: 0;
+  color: #3e506a;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.productField dd.labelMarkup {
+  overflow-x: auto;
+  white-space: normal;
+}
+
+.labelMarkup table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.labelMarkup caption {
+  padding: 8px;
+  color: #1d2c43;
+  font-weight: 800;
+  text-align: left;
+}
+
+.labelMarkup th,
+.labelMarkup td {
+  padding: 9px;
+  border: 1px solid #dce5f1;
+  text-align: left;
+  vertical-align: top;
+}
+
+.labelMarkup th {
+  background: #edf4ff;
+}
+
+.labelMarkup ul,
+.labelMarkup ol {
+  padding-left: 20px;
 }
 
 .infoPage {
@@ -701,10 +823,6 @@ a:focus-visible {
   .homeStatsCard {
     min-width: 260px;
   }
-
-  .detailsList {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media screen and (max-width: 600px) {
@@ -804,6 +922,22 @@ a:focus-visible {
 
   .detailItemName {
     grid-column: auto;
+  }
+
+  .detailCardAction {
+    grid-column: auto;
+  }
+
+  .productDetailsContent {
+    padding: 24px 18px;
+  }
+
+  .productDetailsTitle {
+    font-size: 26px;
+  }
+
+  .productFieldList {
+    margin-top: 20px;
   }
 
   .infoPage {

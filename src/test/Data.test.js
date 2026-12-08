@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getCategories, getDetails } from '../components/Data';
+import { getCategories, getDetails, getProductRecord } from '../components/Data';
 import box from '../components/images/box.svg';
 
 jest.mock('axios', () => ({
@@ -60,12 +60,16 @@ describe('FDA data requests', () => {
   });
 
   it('normalizes missing label fields and dispatches details', async () => {
+    const record = {
+      set_id: 'label-id',
+      spl_product_data_elements: ['Example medicine'],
+      openfda: {
+        manufacturer_name: ['Example Pharmaceuticals'],
+      },
+    };
     axios.get.mockResolvedValue({
       data: {
-        results: [{
-          set_id: 'label-id',
-          spl_product_data_elements: ['Example medicine'],
-        }],
+        results: [record],
       },
     });
 
@@ -77,11 +81,24 @@ describe('FDA data requests', () => {
       details: [{
         id: 'label-id',
         name: 'Example medicine',
+        manufacturer: 'Example Pharmaceuticals',
         AI: '',
         purpose: '',
         indications: '',
+        record,
       }],
     });
+  });
+
+  it('fetches a full label record by its set ID', async () => {
+    const record = { set_id: '12345678-1234-1234-1234-123456789abc' };
+    axios.get.mockResolvedValue({ data: { results: [record] } });
+
+    await expect(getProductRecord(record.set_id)).resolves.toEqual(record);
+
+    const requestUrl = new URL(axios.get.mock.calls[0][0]);
+    expect(requestUrl.searchParams.get('search')).toBe(`set_id:"${record.set_id}"`);
+    expect(requestUrl.searchParams.get('limit')).toBe('1');
   });
 
   it('propagates API errors so the page can display an error state', async () => {
