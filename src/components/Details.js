@@ -1,70 +1,122 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getDetails } from './Data';
 import DetailsList from './DetailsList';
 import backIcon from './images/chevron-left-solid.svg';
+import box from './images/box.svg';
 
 const Details = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { name: routeName } = useParams();
   const dispatch = useDispatch();
+  const categoryName = (location.state && location.state.name) || routeName;
+  const categoryImage = (location.state && location.state.image) || box;
 
-  const details = useSelector((state) => state.details[location.state.name]) || [];
+  const details = useSelector((state) => state.details[categoryName]) || [];
   const [searchDetails, applySearchDetails] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [requestKey, setRequestKey] = useState(0);
 
   useEffect(() => {
-    if (details.length === 0) {
-      dispatch(getDetails(location.state.name));
+    let active = true;
+    if (details.length > 0) {
+      setLoading(false);
+      return () => {
+        active = false;
+      };
     }
-  }, [dispatch, details.length, location.state.name]);
+
+    setLoading(true);
+    setError('');
+    dispatch(getDetails(categoryName))
+      .then(() => {
+        if (active) setLoading(false);
+      })
+      .catch(() => {
+        if (active) {
+          setError('Could not load FDA label records. Please try again.');
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [categoryName, details.length, dispatch, requestKey]);
 
   const foundDetails = details.filter(
-    (detail) => detail.name[0].toLowerCase().includes(searchDetails.toLowerCase()),
+    (detail) => detail.name.toLowerCase().includes(searchDetails.toLowerCase()),
   );
 
   const handleSearch = (e) => {
-    e.preventDefault();
     applySearchDetails(e.target.value);
   };
 
   return (
-    <div className="detailsPage">
-      <div className="detailsHeader">
+    <main className="detailsPage">
+      <header className="detailsHeader">
         <button
           type="button"
           className="detailsBackBtn"
           onClick={() => navigate(-1)}
         >
           <img alt="back" src={backIcon} />
-          <h2>back to categories</h2>
+          <span>Back to all routes</span>
         </button>
-      </div>
+      </header>
+
       <div className="detailsTotalContainer">
-        {' '}
-        <img alt="category" src={location.state.image} />
-        <h3 className="detailsTotalCount">
-          {location.state.name}
-          <p>
-            {details.length}
+        <span className="detailsCategoryIcon">
+          <img alt="" src={categoryImage} />
+        </span>
+        <div className="detailsCategoryCopy">
+          <p className="sectionEyebrow">Route details</p>
+          <h1>{categoryName}</h1>
+          <p>{`${details.length.toLocaleString()} label records loaded - maximum 1,000`}</p>
+        </div>
+      </div>
+
+      <section className="detailsContent">
+        <div className="detailsToolbar">
+          <div>
+            <p className="sectionEyebrow">Label catalog</p>
+            <h2>Record breakdown</h2>
+          </div>
+          <label className="searchField" htmlFor="labelSearch">
+            <span className="searchIcon" aria-hidden="true" />
+            <input
+              id="labelSearch"
+              type="search"
+              value={searchDetails}
+              onChange={handleSearch}
+              placeholder="Search labels"
+              aria-label="Search labels"
+            />
+          </label>
+        </div>
+
+        {loading && <p className="statusMessage" role="status">Loading FDA label records...</p>}
+        {error && (
+          <p className="statusMessage statusError" role="alert">
+            {error}
             {' '}
-            drugs
+            <button type="button" onClick={() => setRequestKey(requestKey + 1)}>Retry</button>
           </p>
-        </h3>
-      </div>
-
-      <div className="detailsSearch">
-        <h4 className="detailsSubHeader">DRUGS BREAKDOWN</h4>
-        <input type="text" value={searchDetails} onChange={handleSearch} placeholder="search for drug" />
-      </div>
-
-      {searchDetails.length ? (
-        <DetailsList details={foundDetails} />
-      ) : (
-        <DetailsList details={details} />
-      )}
-
-    </div>
+        )}
+        {!loading && !error && details.length === 0 && (
+          <p className="statusMessage">No FDA label records found.</p>
+        )}
+        {!loading && !error && details.length > 0 && foundDetails.length === 0 && (
+          <p className="statusMessage">No records match that search.</p>
+        )}
+        {!loading && !error && foundDetails.length > 0 && (
+          <DetailsList details={searchDetails ? foundDetails : details} />
+        )}
+      </section>
+    </main>
   );
 };
 
