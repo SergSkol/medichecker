@@ -61,7 +61,7 @@ const Details = () => {
         <button
           type="button"
           className="detailsBackBtn"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/')}
         >
           <img alt="back" src={backIcon} />
           <span>Back to all routes</span>
@@ -113,7 +113,10 @@ const Details = () => {
           <p className="statusMessage">No records match that search.</p>
         )}
         {!loading && !error && foundDetails.length > 0 && (
-          <DetailsList details={searchDetails ? foundDetails : details} />
+          <DetailsList
+            categoryName={categoryName}
+            details={searchDetails ? foundDetails : details}
+          />
         )}
       </section>
     </main>
