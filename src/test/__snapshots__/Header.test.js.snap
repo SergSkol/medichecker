@@ -1,0 +1,99 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Testing Header component Snapshot testing 1`] = `
+Array [
+  <header
+    className="homeHero"
+  >
+    <div
+      className="homeHeroInner"
+    >
+      <div
+        className="homeNavigation"
+      >
+        <div
+          className="homeBrand"
+        >
+          <span
+            aria-hidden="true"
+            className="homeBrandMark"
+          >
+            M
+          </span>
+          <span>
+            MediChecker
+          </span>
+        </div>
+        <button
+          aria-label="About MediChecker"
+          className="aboutButton"
+          onClick={[Function]}
+          type="button"
+        >
+          <span>
+            About
+          </span>
+          <img
+            alt=""
+            src="info.svg"
+          />
+        </button>
+      </div>
+      <div
+        className="homeHeroContent"
+      >
+        <div
+          className="homeHeroCopy"
+        >
+          <p
+            className="homeEyebrow"
+          >
+            <span
+              className="homeStatusDot"
+            />
+            OpenFDA label monitor
+          </p>
+          <h1>
+            Stay current on drug label updates.
+          </h1>
+          <p
+            className="homeLead"
+          >
+            Explore FDA label records effective in the past seven days, grouped by route.
+          </p>
+        </div>
+        <div
+          className="homeStatsCard"
+        >
+          <span
+            className="homeStatsIcon"
+          >
+            <img
+              alt=""
+              src="box.svg"
+            />
+          </span>
+          <span
+            className="homeStatsDetails"
+          >
+            <span
+              className="homeStatsLabel"
+            >
+              Route matches
+            </span>
+            <strong>
+              0
+            </strong>
+            <span
+              className="homeStatsCaption"
+            >
+              Across the last 7 days
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>,
+  ",",
+]
+`;
