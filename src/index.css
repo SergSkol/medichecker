@@ -700,6 +700,20 @@ a:focus-visible {
   padding-left: 20px;
 }
 
+.labelMarkup .labelMedia {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto;
+}
+
+.labelMediaLink {
+  display: inline-block;
+  margin: 8px 0;
+  color: #426fc1;
+  font-weight: 800;
+}
+
 .infoPage {
   padding: 0 24px 64px;
 }
