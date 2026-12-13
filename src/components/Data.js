@@ -198,4 +198,39 @@ const getProductRecord = async (setId) => {
   return results[0] || null;
 };
 
-export { getCategories, getDetails, getProductRecord };
+const getLabelMedia = async (setId) => {
+  if (!/^[\da-f-]{36}$/i.test(setId)) return {};
+
+  const url = `https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/${setId}.xml`;
+  const response = await axios.get(url, { responseType: 'text' });
+  if (typeof response.data !== 'string') return {};
+
+  const parsedXml = new DOMParser().parseFromString(response.data, 'application/xml');
+  if (parsedXml.querySelector('parsererror')) return {};
+
+  const mediaById = {};
+  Array.from(parsedXml.getElementsByTagName('observationMedia'))
+    .forEach((media) => {
+      const id = media.getAttribute('ID');
+      const reference = Array.from(media.getElementsByTagName('reference'))
+        .find((item) => item.getAttribute('value'));
+      const text = media.getElementsByTagName('text')[0];
+      const filename = reference && reference.getAttribute('value');
+
+      if (id && filename) {
+        mediaById[id] = {
+          src: `https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=${encodeURIComponent(setId)}&name=${encodeURIComponent(filename)}`,
+          alt: text ? text.textContent.trim() : '',
+        };
+      }
+    });
+
+  return mediaById;
+};
+
+export {
+  getCategories,
+  getDetails,
+  getProductRecord,
+  getLabelMedia,
+};

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getProductRecord } from './Data';
+import { getLabelMedia, getProductRecord } from './Data';
 import backIcon from './images/chevron-left-solid.svg';
 
 const safeMarkupElements = new Set([
@@ -43,7 +43,7 @@ const toDisplayText = (value) => (
   Array.isArray(value) ? value.filter((item) => typeof item === 'string').join(' ') : ''
 );
 
-const renderSafeMarkupNode = (node, key) => {
+const renderSafeMarkupNode = (node, key, mediaById, setId) => {
   if (node.nodeType === 3) return node.nodeValue;
   if (node.nodeType !== 1) return null;
 
@@ -51,7 +51,38 @@ const renderSafeMarkupNode = (node, key) => {
   if (blockedMarkupElements.has(tagName)) return null;
 
   const children = Array.from(node.childNodes)
-    .map((child, index) => renderSafeMarkupNode(child, `${key}-${index}`));
+    .map((child, index) => renderSafeMarkupNode(
+      child,
+      `${key}-${index}`,
+      mediaById,
+      setId,
+    ));
+  if (tagName === 'rendermultimedia') {
+    const media = mediaById[node.getAttribute('referencedobject')];
+    if (!media) {
+      if (!setId) return null;
+      return (
+        <a
+          key={key}
+          className="labelMediaLink"
+          href={`https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${encodeURIComponent(setId)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View official label image
+        </a>
+      );
+    }
+    return (
+      <img
+        key={key}
+        className="labelMedia"
+        src={media.src}
+        alt={media.alt}
+        loading="lazy"
+      />
+    );
+  }
   if (!safeMarkupElements.has(tagName)) return children;
 
   const props = { key };
@@ -68,10 +99,15 @@ const renderSafeMarkupNode = (node, key) => {
   return React.createElement(tagName, props, children);
 };
 
-const renderSafeMarkup = (markup) => {
+const renderSafeMarkup = (markup, mediaById, setId) => {
   const parsedMarkup = new DOMParser().parseFromString(markup, 'text/html');
   return Array.from(parsedMarkup.body.childNodes)
-    .map((node, index) => renderSafeMarkupNode(node, `markup-${index}`));
+    .map((node, index) => renderSafeMarkupNode(
+      node,
+      `markup-${index}`,
+      mediaById,
+      setId,
+    ));
 };
 
 const hasMarkup = (value) => /<\/?[a-z][^>]*>/i.test(value);
@@ -90,6 +126,7 @@ const ProductDetails = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [requestKey, setRequestKey] = useState(0);
+  const [mediaById, setMediaById] = useState({});
   const record = stateRecord
     || cachedRecord
     || (fetchedRecord.id === labelId ? fetchedRecord.record : null);
@@ -122,12 +159,31 @@ const ProductDetails = () => {
     };
   }, [cachedRecord, labelId, requestKey, stateRecord]);
 
+  useEffect(() => {
+    const setId = record && record.set_id;
+    if (!setId) return undefined;
+
+    let active = true;
+    getLabelMedia(setId)
+      .then((media) => {
+        if (active) setMediaById(media);
+      })
+      .catch(() => {
+        if (active) setMediaById({});
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [record]);
+
   const openFda = (record && record.openfda) || {};
   const productName = (record && toDisplayText(record.spl_product_data_elements))
     || toDisplayText(openFda.brand_name)
     || toDisplayText(openFda.generic_name)
     || 'FDA label record';
   const fields = record ? flattenRecord(record) : [];
+  const setId = record && record.set_id;
 
   return (
     <main className="detailsPage productDetailsPage">
@@ -166,7 +222,9 @@ const ProductDetails = () => {
               >
                 <dt>{field.label}</dt>
                 <dd className={hasMarkup(field.value) ? 'labelMarkup' : ''}>
-                  {hasMarkup(field.value) ? renderSafeMarkup(field.value) : field.value}
+                  {hasMarkup(field.value)
+                    ? renderSafeMarkup(field.value, mediaById, setId)
+                    : field.value}
                 </dd>
               </div>
             ))}
