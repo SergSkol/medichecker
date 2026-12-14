@@ -19,6 +19,7 @@ describe('Details route', () => {
   beforeEach(() => {
     axios.get.mockReset();
     axios.get.mockResolvedValue({ data: { results: [] } });
+    window.scrollTo = jest.fn();
   });
 
   it('loads a category when opened directly without navigation state', async () => {

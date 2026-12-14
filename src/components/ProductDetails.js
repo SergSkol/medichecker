@@ -132,6 +132,10 @@ const ProductDetails = () => {
     || (fetchedRecord.id === labelId ? fetchedRecord.record : null);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
     if (stateRecord || cachedRecord) return undefined;
 
     let active = true;
@@ -191,7 +195,14 @@ const ProductDetails = () => {
         <button
           type="button"
           className="detailsBackBtn"
-          onClick={() => navigate(`/details/${encodeURIComponent(categoryName)}`)}
+          onClick={() => navigate(
+            `/details/${encodeURIComponent(categoryName)}`,
+            {
+              state: {
+                catalogScrollY: location.state && location.state.catalogScrollY,
+              },
+            },
+          )}
         >
           <img alt="" src={backIcon} />
           <span>{`Back to ${categoryName}`}</span>
