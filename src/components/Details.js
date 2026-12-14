@@ -47,6 +47,33 @@ const Details = () => {
     };
   }, [categoryName, details.length, dispatch, requestKey]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    let scrollY = location.state && location.state.catalogScrollY;
+    if (typeof scrollY !== 'number') {
+      const savedScrollY = window.sessionStorage.getItem(`labelCatalogScroll:${categoryName}`);
+      scrollY = savedScrollY === null ? null : Number(savedScrollY);
+    }
+    if (typeof scrollY !== 'number' || !Number.isFinite(scrollY) || details.length === 0) {
+      return undefined;
+    }
+
+    const restoreScroll = () => window.scrollTo(0, scrollY);
+    let frame = null;
+    if (typeof window.requestAnimationFrame === 'function') {
+      frame = window.requestAnimationFrame(restoreScroll);
+    } else {
+      restoreScroll();
+    }
+
+    return () => {
+      if (frame !== null && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(frame);
+      }
+    };
+  }, [categoryName, details.length, location.key, location.state]);
+
   const foundDetails = details.filter(
     (detail) => detail.name.toLowerCase().includes(searchDetails.toLowerCase()),
   );

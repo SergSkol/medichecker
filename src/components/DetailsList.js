@@ -9,7 +9,18 @@ const DetailsList = ({ categoryName, details }) => (
         <Link
           className="detailItem"
           to={`/details/${encodeURIComponent(categoryName)}/product/${encodeURIComponent(detail.id)}`}
-          state={{ record: detail.record }}
+          state={{
+            record: detail.record,
+            catalogScrollY: typeof window !== 'undefined' ? window.scrollY : 0,
+          }}
+          onClick={() => {
+            if (typeof window !== 'undefined') {
+              window.sessionStorage.setItem(
+                `labelCatalogScroll:${categoryName}`,
+                String(window.scrollY),
+              );
+            }
+          }}
         >
           <p className="detailItemInfo detailItemName">
             <span className="detailLabel">Product name</span>

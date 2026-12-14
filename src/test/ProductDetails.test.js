@@ -35,6 +35,7 @@ describe('Product details route', () => {
   beforeEach(() => {
     axios.get.mockReset();
     axios.get.mockResolvedValue({ data: { results: [record] } });
+    window.scrollTo = jest.fn();
   });
 
   it('links product cards to their full record and passes the loaded data', () => {
@@ -60,6 +61,7 @@ describe('Product details route', () => {
     const link = tree.root.findByType(Link);
     expect(link.props.to).toBe(`/details/ORAL/product/${record.set_id}`);
     expect(link.props.state.record).toBe(record);
+    expect(link.props.state).toHaveProperty('catalogScrollY');
     expect(JSON.stringify(tree.toJSON())).toContain('Example Pharmaceuticals');
   });
 
@@ -98,5 +100,6 @@ describe('Product details route', () => {
     expect(tree.root.findByType('table').props).not.toHaveProperty('onclick');
     expect(tree.root.findByType('td').children.join('')).toBe('Phase 3');
     expect(tree.root.findAllByType('script')).toHaveLength(0);
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 });
